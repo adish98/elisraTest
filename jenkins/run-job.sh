@@ -2,7 +2,7 @@
 set -eu
 job=${1:?usage: run-job JOB [-p NAME=VALUE]}
 shift
-url=http://127.0.0.1:8080/
+url=http://localhost:8080/
 auth="$JENKINS_HOME/.elisra-cli-auth"
 for attempt in $(seq 1 60); do
     if [ -s "$auth" ] && curl -fsS --max-time 3 -o /dev/null "${url}login"; then break; fi
