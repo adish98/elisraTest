@@ -1,4 +1,5 @@
 import docker
+
 import app as service
 
 
@@ -9,7 +10,7 @@ def test_health():
 
 
 def test_root(monkeypatch):
-    monkeypatch.setattr(service, "list_running_containers", lambda: [])
+    monkeypatch.setattr(service, "list_running_containers", list)
     response = service.app.test_client().get("/")
     assert response.status_code == 200
     assert response.json["docker_engine"] == "reachable"
