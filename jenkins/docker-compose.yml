@@ -1,0 +1,19 @@
+# Local Jenkins controller.  Start it with:  cd jenkins && docker compose up -d --build
+name: elisra-jenkins
+services:
+  jenkins:
+    build: .
+    image: elisra-jenkins:local
+    container_name: jenkins
+    # root: required to use the host's Docker socket on both Docker Desktop and Linux hosts
+    user: root
+    ports:
+      - "127.0.0.1:8080:8080"   # Jenkins UI, reachable from this machine only
+    env_file: .env
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

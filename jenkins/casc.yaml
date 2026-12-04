@@ -1,0 +1,64 @@
+# Jenkins Configuration as Code. ${VARS} come from the container environment (jenkins/.env).
+jenkins:
+  systemMessage: "Elisra DevOps assignment - configured as code. Run 'seed-job' to (re)generate the pipeline jobs."
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "admin"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "DOCKERHUB_USERNAME"
+            value: "${DOCKERHUB_USERNAME}"
+          - key: "GITHUB_REPO_URL"
+            value: "${GITHUB_REPO_URL}"
+          - key: "GITHUB_BRANCH"
+            value: "${GITHUB_BRANCH:-main}"
+
+security:
+  globalJobDslSecurityConfiguration:
+    # The seed job only runs this repository's own jenkins/jobs.groovy, so script approval is off.
+    useScriptSecurity: false
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: "dockerhub-creds"
+              username: "${DOCKERHUB_USERNAME}"
+              password: "${DOCKERHUB_TOKEN}"
+              description: "Docker Hub username + access token (jobs 01 and 02)"
+
+# The seed job. It pulls the repository and runs jenkins/jobs.groovy (Job DSL), which creates the pipelines.
+jobs:
+  - script: |
+      freeStyleJob('seed-job') {
+        description('Seed job (Job DSL): pulls the repository from GitHub and runs jenkins/jobs.groovy, which creates the pipeline jobs.')
+        scm {
+          git {
+            remote {
+              url('${GITHUB_REPO_URL}')
+            }
+            branch('*/${GITHUB_BRANCH:-main}')
+          }
+        }
+        steps {
+          dsl {
+            external('jenkins/jobs.groovy')
+            removeAction('DELETE')
+          }
+        }
+      }

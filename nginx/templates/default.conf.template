@@ -1,0 +1,27 @@
+# Reverse proxy in front of the Flask "container lister" (replaces the image's default server block).
+# UPSTREAM_HOST / UPSTREAM_PORT are substituted by the image entrypoint (envsubst);
+# nginx runtime variables such as $remote_addr are left untouched.
+server {
+    listen      80;
+    server_name _;
+
+    # Answered by nginx itself - used by Kubernetes probes, does not touch the upstream.
+    location = /nginx-health {
+        access_log   off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location / {
+        proxy_pass http://${UPSTREAM_HOST}:${UPSTREAM_PORT};
+
+        # Inject the source (client) IP into the request headers.
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Host              $host;
+
+        proxy_connect_timeout 5s;
+        proxy_read_timeout    30s;
+    }
+}
