@@ -1,0 +1,80 @@
+# KEDA on BOTH application containers: flask-app and nginx-proxy scale up and down with the
+# number of messages waiting in the RabbitMQ queue "tasks". KEDA creates one HPA per ScaledObject.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: rabbitmq-keda
+  namespace: elisra
+type: Opaque
+stringData:
+  # amqp://<user>:<password>@<service>:5672/   - the trailing "/" selects the default vhost
+  host: amqp://elisra:elisra-demo-pass@rabbitmq.elisra.svc.cluster.local:5672/
+---
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbitmq-auth
+  namespace: elisra
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: rabbitmq-keda
+      key: host
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: flask-app
+  namespace: elisra
+spec:
+  scaleTargetRef:
+    name: flask-app            # Deployment
+  minReplicaCount: 1
+  maxReplicaCount: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:             # scale down quickly so the demo is short
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: tasks
+        mode: QueueLength
+        value: "5"             # target: 5 waiting messages per flask-app pod
+      authenticationRef:
+        name: rabbitmq-auth
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: nginx-proxy
+  namespace: elisra
+spec:
+  scaleTargetRef:
+    name: nginx-proxy          # Deployment
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: tasks
+        mode: QueueLength
+        value: "10"            # target: 10 waiting messages per nginx-proxy pod
+      authenticationRef:
+        name: rabbitmq-auth

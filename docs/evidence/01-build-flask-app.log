@@ -1,0 +1,238 @@
+Started 01-build-flask-app #1
+Started from command line by admin
+Obtained jenkins/pipelines/01-build-flask-app.Jenkinsfile from git https://github.com/adish98/elisraTest.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/01-build-flask-app
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/adish98/elisraTest.git
+ > git init /var/jenkins_home/workspace/01-build-flask-app # timeout=10
+Fetching upstream changes from https://github.com/adish98/elisraTest.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/adish98/elisraTest.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/adish98/elisraTest.git # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 2125775b9a30bf27f47dad77ab2b3c683f1524ed (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 2125775b9a30bf27f47dad77ab2b3c683f1524ed # timeout=10
+Commit message: "Flask app, nginx proxy, Jenkins (JCasC + Job DSL) and pipelines"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Preflight)
+[Pipeline] sh
+[2026-12-04T21:28:53.635Z] + test -n adish12
+[2026-12-04T21:28:53.636Z] + docker version --format Docker engine {{.Server.Version}}
+[2026-12-04T21:28:53.636Z] Docker engine 29.7.2
+[2026-12-04T21:28:53.636Z] + git log -1 --oneline
+[2026-12-04T21:28:53.636Z] 2125775 Flask app, nginx proxy, Jenkins (JCasC + Job DSL) and pipelines
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build image)
+[Pipeline] sh
+[2026-12-04T21:28:54.008Z] + docker build -t adish12/elisra-flask-app:1 -t adish12/elisra-flask-app:latest app
+[2026-12-04T21:28:54.259Z] #0 building with "default" instance using docker driver
+[2026-12-04T21:28:54.259Z] 
+[2026-12-04T21:28:54.259Z] #1 [internal] load build definition from Dockerfile
+[2026-12-04T21:28:54.509Z] #1 transferring dockerfile: 582B done
+[2026-12-04T21:28:54.509Z] #1 DONE 0.0s
+[2026-12-04T21:28:54.510Z] 
+[2026-12-04T21:28:54.510Z] #2 [internal] load metadata for docker.io/library/python:3.12-slim
+[2026-12-04T21:28:55.422Z] #2 DONE 1.1s
+[2026-12-04T21:28:55.673Z] 
+[2026-12-04T21:28:55.673Z] #3 [internal] load .dockerignore
+[2026-12-04T21:28:55.673Z] #3 transferring context: 66B done
+[2026-12-04T21:28:55.673Z] #3 DONE 0.0s
+[2026-12-04T21:28:55.673Z] 
+[2026-12-04T21:28:55.673Z] #4 [1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+[2026-12-04T21:28:55.673Z] #4 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+[2026-12-04T21:28:55.673Z] #4 DONE 0.0s
+[2026-12-04T21:28:55.673Z] 
+[2026-12-04T21:28:55.673Z] #5 [internal] load build context
+[2026-12-04T21:28:55.673Z] #5 transferring context: 2.34kB done
+[2026-12-04T21:28:55.673Z] #5 DONE 0.0s
+[2026-12-04T21:28:55.673Z] 
+[2026-12-04T21:28:55.673Z] #6 [4/5] RUN pip install --no-cache-dir -r requirements.txt
+[2026-12-04T21:28:55.673Z] #6 CACHED
+[2026-12-04T21:28:55.673Z] 
+[2026-12-04T21:28:55.673Z] #7 [2/5] WORKDIR /app
+[2026-12-04T21:28:55.673Z] #7 CACHED
+[2026-12-04T21:28:55.673Z] 
+[2026-12-04T21:28:55.673Z] #8 [3/5] COPY requirements.txt .
+[2026-12-04T21:28:55.674Z] #8 CACHED
+[2026-12-04T21:28:55.674Z] 
+[2026-12-04T21:28:55.674Z] #9 [5/5] COPY app.py .
+[2026-12-04T21:28:55.674Z] #9 CACHED
+[2026-12-04T21:28:55.674Z] 
+[2026-12-04T21:28:55.674Z] #10 exporting to image
+[2026-12-04T21:28:55.674Z] #10 exporting layers done
+[2026-12-04T21:28:55.674Z] #10 writing image sha256:399c0c080a5f2a1e607645726e3dee7b0c28b7e2245d3e0fdf7d012f651fbd86 done
+[2026-12-04T21:28:55.674Z] #10 naming to docker.io/adish12/elisra-flask-app:1 done
+[2026-12-04T21:28:55.674Z] #10 naming to docker.io/adish12/elisra-flask-app:latest done
+[2026-12-04T21:28:55.674Z] #10 DONE 0.0s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Smoke test)
+[Pipeline] sh
+[2026-12-04T21:28:56.045Z] + docker rm -f flask-smoke-1
+[2026-12-04T21:28:56.046Z] + docker run -d --name flask-smoke-1 -v /var/run/docker.sock:/var/run/docker.sock adish12/elisra-flask-app:1
+[2026-12-04T21:28:56.295Z] ffb5712926f5062db9d99100c21c81997066e084d371364154e0f1b5e8ed7129
+[2026-12-04T21:28:56.545Z] + ok=0
+[2026-12-04T21:28:56.545Z] + seq 1 30
+[2026-12-04T21:28:56.545Z] + docker exec flask-smoke-1 python -c import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:5000/api/containers', timeout=3).read().decode())
+[2026-12-04T21:28:56.796Z] Traceback (most recent call last):
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 1357, in do_open
+[2026-12-04T21:28:56.796Z]     h.request(req.get_method(), req.selector, req.data, headers,
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/http/client.py", line 1386, in request
+[2026-12-04T21:28:56.796Z]     self._send_request(method, url, body, headers, encode_chunked)
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/http/client.py", line 1432, in _send_request
+[2026-12-04T21:28:56.796Z]     self.endheaders(body, encode_chunked=encode_chunked)
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/http/client.py", line 1381, in endheaders
+[2026-12-04T21:28:56.796Z]     self._send_output(message_body, encode_chunked=encode_chunked)
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/http/client.py", line 1141, in _send_output
+[2026-12-04T21:28:56.796Z]     self.send(msg)
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/http/client.py", line 1085, in send
+[2026-12-04T21:28:56.796Z]     self.connect()
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/http/client.py", line 1051, in connect
+[2026-12-04T21:28:56.796Z]     self.sock = self._create_connection(
+[2026-12-04T21:28:56.796Z]                 ^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/socket.py", line 865, in create_connection
+[2026-12-04T21:28:56.796Z]     raise exceptions[0]
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/socket.py", line 850, in create_connection
+[2026-12-04T21:28:56.796Z]     sock.connect(sa)
+[2026-12-04T21:28:56.796Z] ConnectionRefusedError: [Errno 111] Connection refused
+[2026-12-04T21:28:56.796Z] 
+[2026-12-04T21:28:56.796Z] During handling of the above exception, another exception occurred:
+[2026-12-04T21:28:56.796Z] 
+[2026-12-04T21:28:56.796Z] Traceback (most recent call last):
+[2026-12-04T21:28:56.796Z]   File "<string>", line 1, in <module>
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 215, in urlopen
+[2026-12-04T21:28:56.796Z]     return opener.open(url, data, timeout)
+[2026-12-04T21:28:56.796Z]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 515, in open
+[2026-12-04T21:28:56.796Z]     response = self._open(req, data)
+[2026-12-04T21:28:56.796Z]                ^^^^^^^^^^^^^^^^^^^^^
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 532, in _open
+[2026-12-04T21:28:56.796Z]     result = self._call_chain(self.handle_open, protocol, protocol +
+[2026-12-04T21:28:56.796Z]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-04T21:28:56.796Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 492, in _call_chain
+[2026-12-04T21:28:56.796Z]     result = func(*args)
+[2026-12-04T21:28:56.796Z]              ^^^^^^^^^^^
+[2026-12-04T21:28:56.797Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 1386, in http_open
+[2026-12-04T21:28:56.797Z]     return self.do_open(http.client.HTTPConnection, req)
+[2026-12-04T21:28:56.797Z]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[2026-12-04T21:28:56.797Z]   File "/usr/local/lib/python3.12/urllib/request.py", line 1360, in do_open
+[2026-12-04T21:28:56.797Z]     raise URLError(err)
+[2026-12-04T21:28:56.797Z] urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+[2026-12-04T21:28:56.797Z] + sleep 1
+[2026-12-04T21:28:58.142Z] + docker exec flask-smoke-1 python -c import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:5000/api/containers', timeout=3).read().decode())
+[2026-12-04T21:28:58.142Z] {"containers":[{"id":"ffb5712926f5","image":"adish12/elisra-flask-app:1","name":"flask-smoke-1","status":"running"},{"id":"07faeaa8e90e","image":"elisra-jenkins:local","name":"jenkins","status":"running"}],"count":2}
+[2026-12-04T21:28:58.142Z] 
+[2026-12-04T21:28:58.142Z] + ok=1
+[2026-12-04T21:28:58.142Z] + break
+[2026-12-04T21:28:58.142Z] + [ 1 != 1 ]
+Post stage
+[Pipeline] sh
+[2026-12-04T21:28:58.479Z] + docker rm -f flask-smoke-1
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push to Docker Hub)
+[Pipeline] withCredentials
+[2026-12-04T21:28:58.884Z] Masking supported pattern matches of $DOCKERHUB_TOKEN
+[Pipeline] {
+[Pipeline] sh
+[2026-12-04T21:28:59.170Z] + echo ****
+[2026-12-04T21:28:59.171Z] + docker login -u adish12 --password-stdin
+[2026-12-04T21:29:00.516Z] 
+[2026-12-04T21:29:00.516Z] WARNING! Your credentials are stored unencrypted in '/root/.docker/config.json'.
+[2026-12-04T21:29:00.516Z] Configure a credential helper to remove this warning. See
+[2026-12-04T21:29:00.516Z] https://docs.docker.com/go/credential-store/
+[2026-12-04T21:29:00.516Z] 
+[2026-12-04T21:29:00.516Z] Login Succeeded
+[2026-12-04T21:29:00.516Z] + docker push adish12/elisra-flask-app:1
+[2026-12-04T21:29:00.516Z] The push refers to repository [docker.io/adish12/elisra-flask-app]
+[2026-12-04T21:29:00.767Z] 7cec7cfedf00: Preparing
+[2026-12-04T21:29:00.767Z] 727fd83f7f65: Preparing
+[2026-12-04T21:29:00.767Z] 82eb96c79fad: Preparing
+[2026-12-04T21:29:00.767Z] 09577a66d849: Preparing
+[2026-12-04T21:29:00.767Z] 7283aa262939: Preparing
+[2026-12-04T21:29:00.767Z] e1beed03d15a: Preparing
+[2026-12-04T21:29:00.767Z] dc8af65e94dc: Preparing
+[2026-12-04T21:29:00.767Z] 54ae9782e24f: Preparing
+[2026-12-04T21:29:00.767Z] e1beed03d15a: Waiting
+[2026-12-04T21:29:00.768Z] 54ae9782e24f: Waiting
+[2026-12-04T21:29:00.768Z] dc8af65e94dc: Waiting
+[2026-12-04T21:29:02.632Z] 7283aa262939: Mounted from library/python
+[2026-12-04T21:29:03.184Z] 82eb96c79fad: Pushed
+[2026-12-04T21:29:03.434Z] 7cec7cfedf00: Pushed
+[2026-12-04T21:29:03.434Z] e1beed03d15a: Mounted from library/python
+[2026-12-04T21:29:03.686Z] 09577a66d849: Pushed
+[2026-12-04T21:29:04.599Z] dc8af65e94dc: Mounted from library/python
+[2026-12-04T21:29:04.599Z] 54ae9782e24f: Mounted from library/python
+[2026-12-04T21:29:05.151Z] 727fd83f7f65: Pushed
+[2026-12-04T21:29:09.277Z] 1: digest: sha256:0475c14e91f6cfb8e63972cc097e6577560e1be562b8c80a58339274284c5a93 size: 1991
+[2026-12-04T21:29:09.277Z] + docker push adish12/elisra-flask-app:latest
+[2026-12-04T21:29:09.277Z] The push refers to repository [docker.io/adish12/elisra-flask-app]
+[2026-12-04T21:29:09.277Z] 7cec7cfedf00: Preparing
+[2026-12-04T21:29:09.277Z] 727fd83f7f65: Preparing
+[2026-12-04T21:29:09.277Z] 82eb96c79fad: Preparing
+[2026-12-04T21:29:09.277Z] 09577a66d849: Preparing
+[2026-12-04T21:29:09.277Z] 7283aa262939: Preparing
+[2026-12-04T21:29:09.277Z] e1beed03d15a: Preparing
+[2026-12-04T21:29:09.277Z] dc8af65e94dc: Preparing
+[2026-12-04T21:29:09.277Z] 54ae9782e24f: Preparing
+[2026-12-04T21:29:09.277Z] e1beed03d15a: Waiting
+[2026-12-04T21:29:09.277Z] dc8af65e94dc: Waiting
+[2026-12-04T21:29:09.277Z] 54ae9782e24f: Waiting
+[2026-12-04T21:29:10.190Z] 7cec7cfedf00: Layer already exists
+[2026-12-04T21:29:10.190Z] 727fd83f7f65: Layer already exists
+[2026-12-04T21:29:10.190Z] 7283aa262939: Layer already exists
+[2026-12-04T21:29:10.190Z] 82eb96c79fad: Layer already exists
+[2026-12-04T21:29:10.190Z] 09577a66d849: Layer already exists
+[2026-12-04T21:29:10.190Z] dc8af65e94dc: Layer already exists
+[2026-12-04T21:29:10.190Z] e1beed03d15a: Layer already exists
+[2026-12-04T21:29:10.441Z] 54ae9782e24f: Layer already exists
+[2026-12-04T21:29:12.306Z] latest: digest: sha256:0475c14e91f6cfb8e63972cc097e6577560e1be562b8c80a58339274284c5a93 size: 1991
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
+[2026-12-04T21:29:12.702Z] + docker logout
+[Pipeline] echo
+[2026-12-04T21:29:12.740Z] Pushed adish12/elisra-flask-app:1 and adish12/elisra-flask-app:latest
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+Completed 01-build-flask-app #1 : SUCCESS

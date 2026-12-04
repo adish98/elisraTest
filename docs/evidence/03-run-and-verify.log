@@ -1,0 +1,168 @@
+Started 03-run-and-verify #1
+Started from command line by admin
+Obtained jenkins/pipelines/03-run-and-verify.Jenkinsfile from git https://github.com/adish98/elisraTest.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/03-run-and-verify
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/adish98/elisraTest.git
+ > git init /var/jenkins_home/workspace/03-run-and-verify # timeout=10
+Fetching upstream changes from https://github.com/adish98/elisraTest.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/adish98/elisraTest.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/adish98/elisraTest.git # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 2125775b9a30bf27f47dad77ab2b3c683f1524ed (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 2125775b9a30bf27f47dad77ab2b3c683f1524ed # timeout=10
+Commit message: "Flask app, nginx proxy, Jenkins (JCasC + Job DSL) and pipelines"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Pull images from Docker Hub)
+[Pipeline] sh
+[2026-12-04T21:29:41.373Z] + test -n adish12
+[2026-12-04T21:29:41.373Z] + docker pull adish12/elisra-flask-app:latest
+[2026-12-04T21:29:42.719Z] latest: Pulling from adish12/elisra-flask-app
+[2026-12-04T21:29:42.719Z] Digest: sha256:0475c14e91f6cfb8e63972cc097e6577560e1be562b8c80a58339274284c5a93
+[2026-12-04T21:29:42.719Z] Status: Image is up to date for adish12/elisra-flask-app:latest
+[2026-12-04T21:29:42.719Z] docker.io/adish12/elisra-flask-app:latest
+[2026-12-04T21:29:42.719Z] + docker pull adish12/elisra-nginx-proxy:latest
+[2026-12-04T21:29:44.582Z] latest: Pulling from adish12/elisra-nginx-proxy
+[2026-12-04T21:29:44.582Z] Digest: sha256:c9c017785eab87063fef0235ddcfa4d415cf4dd410854b0c5484836ce2e2bb17
+[2026-12-04T21:29:44.582Z] Status: Image is up to date for adish12/elisra-nginx-proxy:latest
+[2026-12-04T21:29:44.582Z] docker.io/adish12/elisra-nginx-proxy:latest
+[2026-12-04T21:29:44.582Z] + docker pull curlimages/curl:8.11.1
+[2026-12-04T21:29:45.927Z] 8.11.1: Pulling from curlimages/curl
+[2026-12-04T21:29:45.927Z] Digest: sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69
+[2026-12-04T21:29:45.927Z] Status: Image is up to date for curlimages/curl:8.11.1
+[2026-12-04T21:29:45.927Z] docker.io/curlimages/curl:8.11.1
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Run containers)
+[Pipeline] sh
+[2026-12-04T21:29:46.282Z] + docker rm -f nginx-proxy flask-app
+[2026-12-04T21:29:46.282Z] + docker network rm elisra-net
+[2026-12-04T21:29:46.282Z] + true
+[2026-12-04T21:29:46.282Z] + docker network create elisra-net
+[2026-12-04T21:29:46.282Z] 65ce7dedcd006cf85d1a7c5a3e70c9cc5738606833a3afdf2b5153f421de4f7b
+[2026-12-04T21:29:46.282Z] + docker run -d --name flask-app --network elisra-net -v /var/run/docker.sock:/var/run/docker.sock adish12/elisra-flask-app:latest
+[2026-12-04T21:29:46.282Z] abda1cabb08fe49482835cf241f2b0342ab11c413f8bff47c2ef4486658bf3fa
+[2026-12-04T21:29:46.533Z] + docker run -d --name nginx-proxy --network elisra-net -p 127.0.0.1:8090:80 adish12/elisra-nginx-proxy:latest
+[2026-12-04T21:29:46.533Z] d0dc0b7fe1e7168ddfc380c9ddf956e150456d32ab3b8a6da788a1fd8d74452a
+[2026-12-04T21:29:46.783Z] + docker ps --filter name=flask-app --filter name=nginx-proxy
+[2026-12-04T21:29:46.783Z] CONTAINER ID   IMAGE                               COMMAND                  CREATED                  STATUS                  PORTS                    NAMES
+[2026-12-04T21:29:46.783Z] d0dc0b7fe1e7   adish12/elisra-nginx-proxy:latest   "/docker-entrypoint.…"   Less than a second ago   Up Less than a second   127.0.0.1:8090->80/tcp   nginx-proxy
+[2026-12-04T21:29:46.783Z] abda1cabb08f   adish12/elisra-flask-app:latest     "gunicorn --bind 0.0…"   Less than a second ago   Up Less than a second   5000/tcp                 flask-app
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify)
+[Pipeline] sh
+[2026-12-04T21:29:47.146Z] + URL=http://127.0.0.1:8090/
+[2026-12-04T21:29:47.146Z] + ok=0
+[2026-12-04T21:29:47.146Z] + seq 1 30
+[2026-12-04T21:29:47.147Z] + curl -fsS --max-time 5 -o response.json http://127.0.0.1:8090/
+[2026-12-04T21:29:47.147Z] + docker run --rm --network host curlimages/curl:8.11.1 -fsS --max-time 5 http://127.0.0.1:8090/
+[2026-12-04T21:29:47.397Z] + echo Request sent from the Docker host network namespace
+[2026-12-04T21:29:47.397Z] Request sent from the Docker host network namespace
+[2026-12-04T21:29:47.397Z] + ok=1
+[2026-12-04T21:29:47.397Z] + break
+[2026-12-04T21:29:47.397Z] + [ 1 != 1 ]
+[2026-12-04T21:29:47.397Z] + echo ----- response -----
+[2026-12-04T21:29:47.397Z] ----- response -----
+[2026-12-04T21:29:47.397Z] + jq . response.json
+[2026-12-04T21:29:47.397Z] {
+[2026-12-04T21:29:47.397Z]   "app": "elisra-flask-app",
+[2026-12-04T21:29:47.397Z]   "containers": [
+[2026-12-04T21:29:47.397Z]     {
+[2026-12-04T21:29:47.397Z]       "id": "e88f9118516e",
+[2026-12-04T21:29:47.397Z]       "image": "curlimages/curl:8.11.1",
+[2026-12-04T21:29:47.397Z]       "name": "wonderful_archimedes",
+[2026-12-04T21:29:47.397Z]       "status": "running"
+[2026-12-04T21:29:47.397Z]     },
+[2026-12-04T21:29:47.397Z]     {
+[2026-12-04T21:29:47.397Z]       "id": "d0dc0b7fe1e7",
+[2026-12-04T21:29:47.397Z]       "image": "adish12/elisra-nginx-proxy:latest",
+[2026-12-04T21:29:47.397Z]       "name": "nginx-proxy",
+[2026-12-04T21:29:47.397Z]       "status": "running"
+[2026-12-04T21:29:47.397Z]     },
+[2026-12-04T21:29:47.397Z]     {
+[2026-12-04T21:29:47.397Z]       "id": "abda1cabb08f",
+[2026-12-04T21:29:47.397Z]       "image": "adish12/elisra-flask-app:latest",
+[2026-12-04T21:29:47.397Z]       "name": "flask-app",
+[2026-12-04T21:29:47.397Z]       "status": "running"
+[2026-12-04T21:29:47.397Z]     },
+[2026-12-04T21:29:47.397Z]     {
+[2026-12-04T21:29:47.397Z]       "id": "07faeaa8e90e",
+[2026-12-04T21:29:47.398Z]       "image": "elisra-jenkins:local",
+[2026-12-04T21:29:47.398Z]       "name": "jenkins",
+[2026-12-04T21:29:47.398Z]       "status": "running"
+[2026-12-04T21:29:47.398Z]     }
+[2026-12-04T21:29:47.398Z]   ],
+[2026-12-04T21:29:47.398Z]   "docker_engine": "reachable",
+[2026-12-04T21:29:47.398Z]   "hostname": "abda1cabb08f",
+[2026-12-04T21:29:47.398Z]   "request": {
+[2026-12-04T21:29:47.398Z]     "remote_addr": "172.23.0.3",
+[2026-12-04T21:29:47.398Z]     "x_forwarded_for": "172.23.0.1",
+[2026-12-04T21:29:47.398Z]     "x_real_ip": "172.23.0.1"
+[2026-12-04T21:29:47.398Z]   }
+[2026-12-04T21:29:47.398Z] }
+[2026-12-04T21:29:47.398Z] + docker port nginx-proxy 80/tcp
+[2026-12-04T21:29:47.398Z] + BINDINGS=127.0.0.1:8090
+[2026-12-04T21:29:47.398Z] + echo nginx port bindings: 127.0.0.1:8090
+[2026-12-04T21:29:47.398Z] nginx port bindings: 127.0.0.1:8090
+[2026-12-04T21:29:47.398Z] + echo 127.0.0.1:8090
+[2026-12-04T21:29:47.398Z] + grep -q ^127[.]0[.]0[.]1:
+[2026-12-04T21:29:47.398Z] + echo 127.0.0.1:8090
+[2026-12-04T21:29:47.398Z] + grep -v ^127[.]0[.]0[.]1:
+[2026-12-04T21:29:47.398Z] + test -z 
+[2026-12-04T21:29:47.398Z] + jq -e .request.x_real_ip | length > 0 response.json
+[2026-12-04T21:29:47.398Z] true
+[2026-12-04T21:29:47.398Z] + jq -e .request.x_forwarded_for | length > 0 response.json
+[2026-12-04T21:29:47.398Z] true
+[2026-12-04T21:29:47.398Z] + jq -e any(.containers[]; .name == "flask-app") and any(.containers[]; .name == "nginx-proxy") response.json
+[2026-12-04T21:29:47.398Z] true
+[2026-12-04T21:29:47.398Z] + echo VERIFIED: the request went through nginx (127.0.0.1:8090) to the Flask app
+[2026-12-04T21:29:47.398Z] VERIFIED: the request went through nginx (127.0.0.1:8090) to the Flask app
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] archiveArtifacts
+[2026-12-04T21:29:47.513Z] Archiving artifacts
+[Pipeline] script
+[Pipeline] {
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+Completed 03-run-and-verify #1 : SUCCESS

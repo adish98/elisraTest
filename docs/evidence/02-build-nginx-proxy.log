@@ -1,0 +1,271 @@
+Started 02-build-nginx-proxy #1
+Started from command line by admin
+Obtained jenkins/pipelines/02-build-nginx-proxy.Jenkinsfile from git https://github.com/adish98/elisraTest.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/jenkins_home/workspace/02-build-nginx-proxy
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+No credentials specified
+Cloning the remote Git repository
+Cloning repository https://github.com/adish98/elisraTest.git
+ > git init /var/jenkins_home/workspace/02-build-nginx-proxy # timeout=10
+Fetching upstream changes from https://github.com/adish98/elisraTest.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.47.3'
+ > git fetch --tags --force --progress -- https://github.com/adish98/elisraTest.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git config remote.origin.url https://github.com/adish98/elisraTest.git # timeout=10
+ > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+Avoid second fetch
+ > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+Checking out Revision 2125775b9a30bf27f47dad77ab2b3c683f1524ed (refs/remotes/origin/main)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 2125775b9a30bf27f47dad77ab2b3c683f1524ed # timeout=10
+Commit message: "Flask app, nginx proxy, Jenkins (JCasC + Job DSL) and pipelines"
+First time build. Skipping changelog.
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Preflight)
+[Pipeline] sh
+[2026-12-04T21:29:18.308Z] + test -n adish12
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Default config -> proxy config)
+[Pipeline] sh
+[2026-12-04T21:29:18.664Z] + docker pull nginx:stable-alpine
+[2026-12-04T21:29:20.010Z] stable-alpine: Pulling from library/nginx
+[2026-12-04T21:29:20.010Z] Digest: sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+[2026-12-04T21:29:20.010Z] Status: Image is up to date for nginx:stable-alpine
+[2026-12-04T21:29:20.010Z] docker.io/library/nginx:stable-alpine
+[2026-12-04T21:29:20.010Z] + docker run --rm nginx:stable-alpine cat /etc/nginx/conf.d/default.conf
+[2026-12-04T21:29:20.561Z] + echo ===== default server block of nginx:stable-alpine  ->  nginx/templates/default.conf.template =====
+[2026-12-04T21:29:20.561Z] ===== default server block of nginx:stable-alpine  ->  nginx/templates/default.conf.template =====
+[2026-12-04T21:29:20.561Z] + diff -u default.conf.orig nginx/templates/default.conf.template
+[2026-12-04T21:29:20.561Z] --- default.conf.orig	2026-12-04 21:29:19.996318011 +0000
+[2026-12-04T21:29:20.561Z] +++ nginx/templates/default.conf.template	2026-12-04 21:29:17.826213258 +0000
+[2026-12-04T21:29:20.561Z] @@ -1,44 +1,27 @@
+[2026-12-04T21:29:20.561Z] +# Reverse proxy in front of the Flask "container lister" (replaces the image's default server block).
+[2026-12-04T21:29:20.561Z] +# UPSTREAM_HOST / UPSTREAM_PORT are substituted by the image entrypoint (envsubst);
+[2026-12-04T21:29:20.561Z] +# nginx runtime variables such as $remote_addr are left untouched.
+[2026-12-04T21:29:20.561Z]  server {
+[2026-12-04T21:29:20.561Z] -    listen       80;
+[2026-12-04T21:29:20.561Z] -    server_name  localhost;
+[2026-12-04T21:29:20.561Z] +    listen      80;
+[2026-12-04T21:29:20.561Z] +    server_name _;
+[2026-12-04T21:29:20.561Z]  
+[2026-12-04T21:29:20.561Z] -    #access_log  /var/log/nginx/host.access.log  main;
+[2026-12-04T21:29:20.561Z] +    # Answered by nginx itself - used by Kubernetes probes, does not touch the upstream.
+[2026-12-04T21:29:20.561Z] +    location = /nginx-health {
+[2026-12-04T21:29:20.561Z] +        access_log   off;
+[2026-12-04T21:29:20.561Z] +        default_type text/plain;
+[2026-12-04T21:29:20.561Z] +        return 200 "ok\n";
+[2026-12-04T21:29:20.561Z] +    }
+[2026-12-04T21:29:20.561Z]  
+[2026-12-04T21:29:20.561Z]      location / {
+[2026-12-04T21:29:20.561Z] -        root   /usr/share/nginx/html;
+[2026-12-04T21:29:20.561Z] -        index  index.html index.htm;
+[2026-12-04T21:29:20.561Z] -    }
+[2026-12-04T21:29:20.561Z] +        proxy_pass http://${UPSTREAM_HOST}:${UPSTREAM_PORT};
+[2026-12-04T21:29:20.561Z]  
+[2026-12-04T21:29:20.561Z] -    #error_page  404              /404.html;
+[2026-12-04T21:29:20.561Z] +        # Inject the source (client) IP into the request headers.
+[2026-12-04T21:29:20.561Z] +        proxy_set_header X-Real-IP         $remote_addr;
+[2026-12-04T21:29:20.561Z] +        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+[2026-12-04T21:29:20.561Z] +        proxy_set_header X-Forwarded-Proto $scheme;
+[2026-12-04T21:29:20.562Z] +        proxy_set_header Host              $host;
+[2026-12-04T21:29:20.562Z]  
+[2026-12-04T21:29:20.562Z] -    # redirect server error pages to the static page /50x.html
+[2026-12-04T21:29:20.562Z] -    #
+[2026-12-04T21:29:20.562Z] -    error_page   500 502 503 504  /50x.html;
+[2026-12-04T21:29:20.562Z] -    location = /50x.html {
+[2026-12-04T21:29:20.562Z] -        root   /usr/share/nginx/html;
+[2026-12-04T21:29:20.562Z] +        proxy_connect_timeout 5s;
+[2026-12-04T21:29:20.562Z] +        proxy_read_timeout    30s;
+[2026-12-04T21:29:20.562Z]      }
+[2026-12-04T21:29:20.562Z] -
+[2026-12-04T21:29:20.562Z] -    # proxy the PHP scripts to Apache listening on 127.0.0.1:80
+[2026-12-04T21:29:20.562Z] -    #
+[2026-12-04T21:29:20.562Z] -    #location ~ \.php$ {
+[2026-12-04T21:29:20.562Z] -    #    proxy_pass   http://127.0.0.1;
+[2026-12-04T21:29:20.562Z] -    #}
+[2026-12-04T21:29:20.562Z] -
+[2026-12-04T21:29:20.562Z] -    # pass the PHP scripts to FastCGI server listening on 127.0.0.1:9000
+[2026-12-04T21:29:20.562Z] -    #
+[2026-12-04T21:29:20.562Z] -    #location ~ \.php$ {
+[2026-12-04T21:29:20.562Z] -    #    root           html;
+[2026-12-04T21:29:20.562Z] -    #    fastcgi_pass   127.0.0.1:9000;
+[2026-12-04T21:29:20.562Z] -    #    fastcgi_index  index.php;
+[2026-12-04T21:29:20.562Z] -    #    fastcgi_param  SCRIPT_FILENAME  /scripts$fastcgi_script_name;
+[2026-12-04T21:29:20.562Z] -    #    include        fastcgi_params;
+[2026-12-04T21:29:20.562Z] -    #}
+[2026-12-04T21:29:20.562Z] -
+[2026-12-04T21:29:20.562Z] -    # deny access to .htaccess files, if Apache's document root
+[2026-12-04T21:29:20.562Z] -    # concurs with nginx's one
+[2026-12-04T21:29:20.562Z] -    #
+[2026-12-04T21:29:20.562Z] -    #location ~ /\.ht {
+[2026-12-04T21:29:20.562Z] -    #    deny  all;
+[2026-12-04T21:29:20.562Z] -    #}
+[2026-12-04T21:29:20.562Z]  }
+[2026-12-04T21:29:20.562Z] -
+[2026-12-04T21:29:20.562Z] + true
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build image)
+[Pipeline] sh
+[2026-12-04T21:29:20.926Z] + docker build --build-arg BASE_IMAGE=nginx:stable-alpine -t adish12/elisra-nginx-proxy:1 -t adish12/elisra-nginx-proxy:latest nginx
+[2026-12-04T21:29:21.176Z] #0 building with "default" instance using docker driver
+[2026-12-04T21:29:21.176Z] 
+[2026-12-04T21:29:21.176Z] #1 [internal] load build definition from Dockerfile
+[2026-12-04T21:29:21.176Z] #1 transferring dockerfile: 710B done
+[2026-12-04T21:29:21.176Z] #1 DONE 0.0s
+[2026-12-04T21:29:21.176Z] 
+[2026-12-04T21:29:21.176Z] #2 [internal] load metadata for docker.io/library/nginx:stable-alpine
+[2026-12-04T21:29:21.176Z] #2 DONE 0.0s
+[2026-12-04T21:29:21.176Z] 
+[2026-12-04T21:29:21.176Z] #3 [internal] load .dockerignore
+[2026-12-04T21:29:21.177Z] #3 transferring context: 2B done
+[2026-12-04T21:29:21.177Z] #3 DONE 0.0s
+[2026-12-04T21:29:21.177Z] 
+[2026-12-04T21:29:21.177Z] #4 [1/3] FROM docker.io/library/nginx:stable-alpine
+[2026-12-04T21:29:21.177Z] #4 DONE 0.0s
+[2026-12-04T21:29:21.177Z] 
+[2026-12-04T21:29:21.177Z] #5 [internal] load build context
+[2026-12-04T21:29:21.177Z] #5 transferring context: 1.06kB done
+[2026-12-04T21:29:21.177Z] #5 DONE 0.0s
+[2026-12-04T21:29:21.177Z] 
+[2026-12-04T21:29:21.177Z] #6 [2/3] RUN rm -f /etc/nginx/conf.d/default.conf
+[2026-12-04T21:29:21.177Z] #6 CACHED
+[2026-12-04T21:29:21.177Z] 
+[2026-12-04T21:29:21.177Z] #7 [3/3] COPY templates/default.conf.template /etc/nginx/templates/default.conf.template
+[2026-12-04T21:29:21.177Z] #7 CACHED
+[2026-12-04T21:29:21.177Z] 
+[2026-12-04T21:29:21.177Z] #8 exporting to image
+[2026-12-04T21:29:21.177Z] #8 exporting layers done
+[2026-12-04T21:29:21.177Z] #8 writing image sha256:142beab779482c923dde0bc0163d09399cc104936308b8539b9b101d1a082e6d done
+[2026-12-04T21:29:21.177Z] #8 naming to docker.io/adish12/elisra-nginx-proxy:1 done
+[2026-12-04T21:29:21.177Z] #8 naming to docker.io/adish12/elisra-nginx-proxy:latest done
+[2026-12-04T21:29:21.177Z] #8 DONE 0.0s
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Validate config)
+[Pipeline] sh
+[2026-12-04T21:29:21.578Z] + docker run --rm --add-host flask-app:127.0.0.1 adish12/elisra-nginx-proxy:1 nginx -T
+[2026-12-04T21:29:22.130Z] + grep -E proxy_pass|proxy_set_header|syntax is ok rendered.txt
+[2026-12-04T21:29:22.130Z] nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+[2026-12-04T21:29:22.130Z]         proxy_pass http://flask-app:5000;
+[2026-12-04T21:29:22.130Z]         proxy_set_header X-Real-IP         $remote_addr;
+[2026-12-04T21:29:22.130Z]         proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+[2026-12-04T21:29:22.130Z]         proxy_set_header X-Forwarded-Proto $scheme;
+[2026-12-04T21:29:22.130Z]         proxy_set_header Host              $host;
+[2026-12-04T21:29:22.130Z] + grep -q proxy_pass http://flask-app:5000; rendered.txt
+[2026-12-04T21:29:22.130Z] + grep -qE X-Real-IP +[$]remote_addr; rendered.txt
+[2026-12-04T21:29:22.130Z] + grep -qE X-Forwarded-For +[$]proxy_add_x_forwarded_for; rendered.txt
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Push to Docker Hub)
+[Pipeline] withCredentials
+[2026-12-04T21:29:22.239Z] Masking supported pattern matches of $DOCKERHUB_TOKEN
+[Pipeline] {
+[Pipeline] sh
+[2026-12-04T21:29:22.525Z] + echo ****
+[2026-12-04T21:29:22.525Z] + docker login -u adish12 --password-stdin
+[2026-12-04T21:29:23.872Z] 
+[2026-12-04T21:29:23.872Z] WARNING! Your credentials are stored unencrypted in '/root/.docker/config.json'.
+[2026-12-04T21:29:23.872Z] Configure a credential helper to remove this warning. See
+[2026-12-04T21:29:23.872Z] https://docs.docker.com/go/credential-store/
+[2026-12-04T21:29:23.872Z] 
+[2026-12-04T21:29:23.872Z] Login Succeeded
+[2026-12-04T21:29:23.872Z] + docker push adish12/elisra-nginx-proxy:1
+[2026-12-04T21:29:23.872Z] The push refers to repository [docker.io/adish12/elisra-nginx-proxy]
+[2026-12-04T21:29:24.123Z] 60a01c6e0df9: Preparing
+[2026-12-04T21:29:24.123Z] 08aa09ec7a68: Preparing
+[2026-12-04T21:29:24.123Z] e5dea09ea792: Preparing
+[2026-12-04T21:29:24.123Z] 603d88934bcc: Preparing
+[2026-12-04T21:29:24.124Z] b55993ff8970: Preparing
+[2026-12-04T21:29:24.124Z] 0d40345c4b1e: Preparing
+[2026-12-04T21:29:24.124Z] 67dea1e05904: Preparing
+[2026-12-04T21:29:24.124Z] 5f3b0e49d0a8: Preparing
+[2026-12-04T21:29:24.124Z] 08c939f272fb: Preparing
+[2026-12-04T21:29:24.124Z] 75f1d9657d88: Preparing
+[2026-12-04T21:29:24.124Z] 67dea1e05904: Waiting
+[2026-12-04T21:29:24.124Z] 5f3b0e49d0a8: Waiting
+[2026-12-04T21:29:24.124Z] 08c939f272fb: Waiting
+[2026-12-04T21:29:24.124Z] 75f1d9657d88: Waiting
+[2026-12-04T21:29:24.124Z] 0d40345c4b1e: Waiting
+[2026-12-04T21:29:26.608Z] e5dea09ea792: Mounted from library/nginx
+[2026-12-04T21:29:26.608Z] b55993ff8970: Mounted from library/nginx
+[2026-12-04T21:29:26.608Z] 603d88934bcc: Mounted from library/nginx
+[2026-12-04T21:29:27.953Z] 60a01c6e0df9: Pushed
+[2026-12-04T21:29:27.953Z] 0d40345c4b1e: Mounted from library/nginx
+[2026-12-04T21:29:27.953Z] 08aa09ec7a68: Pushed
+[2026-12-04T21:29:27.953Z] 67dea1e05904: Mounted from library/nginx
+[2026-12-04T21:29:27.953Z] 5f3b0e49d0a8: Mounted from library/nginx
+[2026-12-04T21:29:28.866Z] 08c939f272fb: Mounted from library/nginx
+[2026-12-04T21:29:29.118Z] 75f1d9657d88: Mounted from library/nginx
+[2026-12-04T21:29:32.351Z] 1: digest: sha256:c9c017785eab87063fef0235ddcfa4d415cf4dd410854b0c5484836ce2e2bb17 size: 2403
+[2026-12-04T21:29:32.351Z] + docker push adish12/elisra-nginx-proxy:latest
+[2026-12-04T21:29:32.351Z] The push refers to repository [docker.io/adish12/elisra-nginx-proxy]
+[2026-12-04T21:29:32.902Z] 60a01c6e0df9: Preparing
+[2026-12-04T21:29:32.902Z] 08aa09ec7a68: Preparing
+[2026-12-04T21:29:32.902Z] e5dea09ea792: Preparing
+[2026-12-04T21:29:32.902Z] 603d88934bcc: Preparing
+[2026-12-04T21:29:32.902Z] b55993ff8970: Preparing
+[2026-12-04T21:29:32.902Z] 0d40345c4b1e: Preparing
+[2026-12-04T21:29:32.902Z] 67dea1e05904: Preparing
+[2026-12-04T21:29:32.902Z] 5f3b0e49d0a8: Preparing
+[2026-12-04T21:29:32.902Z] 08c939f272fb: Preparing
+[2026-12-04T21:29:32.902Z] 75f1d9657d88: Preparing
+[2026-12-04T21:29:32.902Z] 08c939f272fb: Waiting
+[2026-12-04T21:29:32.902Z] 67dea1e05904: Waiting
+[2026-12-04T21:29:32.902Z] 75f1d9657d88: Waiting
+[2026-12-04T21:29:32.902Z] 5f3b0e49d0a8: Waiting
+[2026-12-04T21:29:32.902Z] 0d40345c4b1e: Waiting
+[2026-12-04T21:29:33.814Z] 60a01c6e0df9: Layer already exists
+[2026-12-04T21:29:33.814Z] e5dea09ea792: Layer already exists
+[2026-12-04T21:29:33.814Z] 08aa09ec7a68: Layer already exists
+[2026-12-04T21:29:33.814Z] 603d88934bcc: Layer already exists
+[2026-12-04T21:29:33.814Z] b55993ff8970: Layer already exists
+[2026-12-04T21:29:33.814Z] 0d40345c4b1e: Layer already exists
+[2026-12-04T21:29:33.814Z] 67dea1e05904: Layer already exists
+[2026-12-04T21:29:33.814Z] 5f3b0e49d0a8: Layer already exists
+[2026-12-04T21:29:33.814Z] 08c939f272fb: Layer already exists
+[2026-12-04T21:29:33.814Z] 75f1d9657d88: Layer already exists
+[2026-12-04T21:29:35.679Z] latest: digest: sha256:c9c017785eab87063fef0235ddcfa4d415cf4dd410854b0c5484836ce2e2bb17 size: 2403
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Declarative: Post Actions)
+[Pipeline] sh
+[2026-12-04T21:29:36.064Z] + docker logout
+[Pipeline] echo
+[2026-12-04T21:29:36.097Z] Pushed adish12/elisra-nginx-proxy:1 and adish12/elisra-nginx-proxy:latest
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+Completed 02-build-nginx-proxy #1 : SUCCESS

@@ -1,0 +1,18 @@
+# kind cluster for part 4 of the assignment.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: elisra
+kubeadmConfigPatches:
+  # Kubernetes >= 1.35 refuses to start the kubelet on cgroup v1 hosts by default.
+  # Docker Desktop on WSL2 is often still cgroup v1, so allow it (no effect on cgroup v2 hosts).
+  - |
+    kind: KubeletConfiguration
+    failCgroupV1: false
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # nginx-proxy Service (NodePort 30080) -> http://127.0.0.1:8088 on this machine only
+      - containerPort: 30080
+        hostPort: 8088
+        listenAddress: "127.0.0.1"
+        protocol: TCP

@@ -1,0 +1,36 @@
+# Declares the durable "tasks" queue that KEDA watches. Idempotent; retries until RabbitMQ answers.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rabbitmq-declare-queue
+  namespace: elisra
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 600
+  template:
+    spec:
+      enableServiceLinks: false
+      restartPolicy: OnFailure
+      containers:
+        - name: declare-queue
+          image: rabbitmq:3.13-management   # same image as the broker: it ships the rabbitmqadmin CLI
+          command: ["sh", "-c"]
+          args:
+            - |
+              until rabbitmqadmin --host=rabbitmq --port=15672 \
+                    --username="$RABBITMQ_USER" --password="$RABBITMQ_PASS" \
+                    declare queue name=tasks durable=true; do
+                echo "RabbitMQ is not ready yet - retrying in 5s"
+                sleep 5
+              done
+          env:
+            - name: RABBITMQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-credentials
+                  key: username
+            - name: RABBITMQ_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-credentials
+                  key: password
