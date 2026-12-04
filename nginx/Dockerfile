@@ -1,16 +1,8 @@
-# Job 2: start from the default (official) nginx image and modify it into a reverse proxy.
-ARG BASE_IMAGE=nginx:stable-alpine
-FROM ${BASE_IMAGE}
-
-# 1) Remove the default "Welcome to nginx" server block that ships with the image.
-RUN rm -f /etc/nginx/conf.d/default.conf
-
-# 2) Add the reverse-proxy server block. At start-up the official image runs envsubst on
-#    /etc/nginx/templates/*.template and writes the result to /etc/nginx/conf.d/.
+FROM nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 COPY templates/default.conf.template /etc/nginx/templates/default.conf.template
-
-# Upstream = the Flask container (Docker container name / Kubernetes Service name).
-ENV UPSTREAM_HOST=flask-app \
-    UPSTREAM_PORT=5000
-
-EXPOSE 80
+ENV UPSTREAM_HOST=flask-app UPSTREAM_PORT=5000 NGINX_ENVSUBST_OUTPUT_DIR=/tmp
+USER root
+RUN sed -i 's@/etc/nginx/conf.d/\*.conf@/tmp/default.conf@' /etc/nginx/nginx.conf
+USER 101:101
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s CMD wget -qO /dev/null http://127.0.0.1:8080/nginx-health || exit 1

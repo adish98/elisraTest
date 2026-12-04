@@ -1,0 +1,4 @@
+*
+!Dockerfile
+!templates/
+!templates/default.conf.template

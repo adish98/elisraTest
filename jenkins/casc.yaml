@@ -1,14 +1,14 @@
-# Jenkins Configuration as Code. ${VARS} come from the container environment (jenkins/.env).
+# JCasC resolves secret values from Compose files in /run/secrets.
 jenkins:
   systemMessage: "Elisra DevOps assignment - configured as code. Run 'seed-job' to (re)generate the pipeline jobs."
-  numExecutors: 2
+  numExecutors: 1
   mode: NORMAL
   securityRealm:
     local:
       allowsSignup: false
       users:
         - id: "admin"
-          password: "${JENKINS_ADMIN_PASSWORD}"
+          password: "${jenkins_admin_password}"
   authorizationStrategy:
     loggedInUsersCanDoAnything:
       allowAnonymousRead: false
@@ -39,7 +39,7 @@ credentials:
               scope: GLOBAL
               id: "dockerhub-creds"
               username: "${DOCKERHUB_USERNAME}"
-              password: "${DOCKERHUB_TOKEN}"
+              password: "${dockerhub_token}"
               description: "Docker Hub username + access token (jobs 01 and 02)"
 
 # The seed job. It pulls the repository and runs jenkins/jobs.groovy (Job DSL), which creates the pipelines.

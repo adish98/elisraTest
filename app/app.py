@@ -16,16 +16,16 @@ app = Flask(__name__)
 
 def list_running_containers():
     """Running containers of the engine at DOCKER_HOST (default unix:///var/run/docker.sock)."""
-    client = docker.from_env(timeout=5)
+    client = docker.APIClient(base_url=os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock"), timeout=5)
     try:
         return [
             {
-                "id": c.short_id,
-                "name": c.name,
-                "image": c.attrs.get("Config", {}).get("Image", ""),
-                "status": c.status,
+                "id": c["Id"][:12],
+                "name": c["Names"][0].lstrip("/"),
+                "image": c["Image"],
+                "status": c["State"],
             }
-            for c in client.containers.list(ignore_removed=True)
+            for c in client.containers()
         ]
     finally:
         client.close()
@@ -40,8 +40,9 @@ def healthz():
 def api_containers():
     try:
         containers = list_running_containers()
-    except Exception as exc:  # socket missing, permission denied, engine down, ...
-        return jsonify(error="docker engine unreachable", detail=str(exc)), 503
+    except docker.errors.DockerException:
+        app.logger.exception("Docker inventory request failed")
+        return jsonify(error="docker engine unreachable"), 503
     return jsonify(count=len(containers), containers=containers)
 
 
@@ -59,9 +60,10 @@ def index():
     try:
         body["containers"] = list_running_containers()
         body["docker_engine"] = "reachable"
-    except Exception as exc:  # e.g. in Kubernetes, where no Docker socket is mounted
+    except docker.errors.DockerException:
+        app.logger.exception("Docker inventory request failed")
         body["containers"] = []
-        body["docker_engine"] = f"unreachable: {exc}"
+        body["docker_engine"] = "unreachable"
     return jsonify(body)
 
 
