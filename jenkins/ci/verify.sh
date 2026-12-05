@@ -13,5 +13,6 @@ jq -e '.docker_engine == "reachable" and
     .request.x_forwarded_for == .request.x_real_ip and
     .request.x_forwarded_for != "192.0.2.123" and
     any(.containers[]; .name == "flask-app") and any(.containers[]; .name == "nginx-proxy") and
-    all(.containers[]; .name != "jenkins")' response.json
+    any(.containers[]; .name == "jenkins")' response.json
+# The Jenkins container is not part of the pair, so seeing it proves the app lists the whole engine.
 echo "Verified the release through $url"

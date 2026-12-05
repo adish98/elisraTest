@@ -1,54 +1,46 @@
-"""elisra-flask-app - a small Flask web app that lists the containers running on the local Docker engine.
-
-Endpoints
-  GET /                -> JSON: hostname, the source-IP headers this request carried, running containers
-  GET /api/containers  -> JSON: running containers only (HTTP 503 if the Docker engine is unreachable)
-  GET /healthz         -> JSON: liveness/readiness probe, never touches Docker
-"""
 import os
 import socket
 
 import docker
-from flask import Flask, jsonify, request
+from flask import Flask, request
 
 app = Flask(__name__)
 
 
-def list_running_containers():
-    """Running containers of the engine at DOCKER_HOST (default unix:///var/run/docker.sock)."""
+def list_running_containers() -> list[dict[str, str]]:
     client = docker.APIClient(base_url=os.environ.get("DOCKER_HOST", "unix:///var/run/docker.sock"), timeout=5)
     try:
-        return [
-            {
+        containers = []
+        for c in client.containers(filters={"status": "running"}):
+            containers.append({
                 "id": c["Id"][:12],
                 "name": c["Names"][0].lstrip("/"),
                 "image": c["Image"],
                 "status": c["State"],
-            }
-            for c in client.containers()
-        ]
+            })
+        return containers
     finally:
         client.close()
 
 
 @app.get("/healthz")
-def healthz():
-    return jsonify(status="ok")
+def healthz() -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @app.get("/api/containers")
-def api_containers():
+def api_containers() -> dict[str, object] | tuple[dict[str, str], int]:
     try:
         containers = list_running_containers()
     except docker.errors.DockerException:
         app.logger.exception("Docker inventory request failed")
-        return jsonify(error="docker engine unreachable"), 503
-    return jsonify(count=len(containers), containers=containers)
+        return {"error": "docker engine unreachable"}, 503
+    return {"count": len(containers), "containers": containers}
 
 
 @app.get("/")
-def index():
-    body = {
+def index() -> dict[str, object]:
+    body: dict[str, object] = {
         "app": "elisra-flask-app",
         "hostname": socket.gethostname(),
         "request": {
@@ -64,7 +56,7 @@ def index():
         app.logger.exception("Docker inventory request failed")
         body["containers"] = []
         body["docker_engine"] = "unreachable"
-    return jsonify(body)
+    return body
 
 
 if __name__ == "__main__":  # local debugging only; the image runs gunicorn
