@@ -1,0 +1,20 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: flask-app, namespace: elisra }
+spec:
+  maxUnavailable: 1   # minAvailable: 1 with a single replica would block every node drain
+  selector: { matchLabels: { app: flask-app } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: nginx-proxy, namespace: elisra }
+spec:
+  maxUnavailable: 1   # minAvailable: 1 with a single replica would block every node drain
+  selector: { matchLabels: { app: nginx-proxy } }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: rabbitmq-v4, namespace: elisra }
+spec:
+  maxUnavailable: 1   # minAvailable: 1 with a single replica would block every node drain
+  selector: { matchLabels: { app: rabbitmq-v4 } }

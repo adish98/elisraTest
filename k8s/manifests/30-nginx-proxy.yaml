@@ -16,6 +16,15 @@ spec:
       labels:
         app: nginx-proxy
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: { type: RuntimeDefault }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 32Mi }
       enableServiceLinks: false
       containers:
         - name: nginx-proxy
@@ -26,15 +35,32 @@ spec:
               value: flask-app   # the flask-app Service above
             - name: UPSTREAM_PORT
               value: "5000"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           ports:
             - name: http
               containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /nginx-health
+              port: http
+              httpHeaders:
+                - { name: Host, value: localhost }
+            timeoutSeconds: 2
+            periodSeconds: 2
+            failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /nginx-health
               port: http
               httpHeaders:
                 - { name: Host, value: localhost }
+            timeoutSeconds: 2
             periodSeconds: 5
           livenessProbe:
             httpGet:
@@ -42,6 +68,7 @@ spec:
               port: http
               httpHeaders:
                 - { name: Host, value: localhost }
+            timeoutSeconds: 2
             initialDelaySeconds: 10
             periodSeconds: 10
           resources:
@@ -57,6 +84,7 @@ metadata:
   name: nginx-proxy
   namespace: elisra
 spec:
+  externalTrafficPolicy: Local
   type: NodePort
   selector:
     app: nginx-proxy

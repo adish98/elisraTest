@@ -1,24 +1,12 @@
-# Third-party queue application: RabbitMQ (official image), single-node StatefulSet with a persistent volume.
-apiVersion: v1
-kind: Secret
-metadata:
-  name: rabbitmq-credentials
-  namespace: elisra
-type: Opaque
-stringData:
-  # Demo credentials for a local cluster only - use an external secret store in a real environment.
-  username: elisra
-  password: elisra-demo-pass
----
 apiVersion: v1
 kind: Service
 metadata:
-  name: rabbitmq-headless
+  name: rabbitmq-v4-headless
   namespace: elisra
 spec:
   clusterIP: None
   selector:
-    app: rabbitmq
+    app: rabbitmq-v4
   ports:
     - name: amqp
       port: 5672
@@ -26,11 +14,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: rabbitmq
+  name: rabbitmq-v4
   namespace: elisra
 spec:
   selector:
-    app: rabbitmq
+    app: rabbitmq-v4
   ports:
     - name: amqp
       port: 5672
@@ -42,23 +30,33 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: rabbitmq
+  name: rabbitmq-v4
   namespace: elisra
 spec:
-  serviceName: rabbitmq-headless
+  serviceName: rabbitmq-v4-headless
   replicas: 1
   selector:
     matchLabels:
-      app: rabbitmq
+      app: rabbitmq-v4
   template:
     metadata:
       labels:
-        app: rabbitmq
+        app: rabbitmq-v4
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile: { type: RuntimeDefault }
       enableServiceLinks: false   # no RABBITMQ_* service env vars injected into the broker
       containers:
-        - name: rabbitmq
-          image: rabbitmq:3.13-management
+        - name: rabbitmq-v4
+          image: rabbitmq:4-management@sha256:d74949457982b2e9d353f8c983f6b490b3b19b83c75209761c338df4c886fc52
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
           ports:
             - name: amqp
               containerPort: 5672
@@ -68,13 +66,18 @@ spec:
             - name: RABBITMQ_DEFAULT_USER
               valueFrom:
                 secretKeyRef:
-                  name: rabbitmq-credentials
+                  name: rabbitmq-v4-auth
                   key: username
             - name: RABBITMQ_DEFAULT_PASS
               valueFrom:
                 secretKeyRef:
-                  name: rabbitmq-credentials
+                  name: rabbitmq-v4-auth
                   key: password
+          startupProbe:
+            tcpSocket: { port: amqp }
+            timeoutSeconds: 2
+            periodSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             exec:
               command: ["rabbitmq-diagnostics", "-q", "check_port_connectivity"]
