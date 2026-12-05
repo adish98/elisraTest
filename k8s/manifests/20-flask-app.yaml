@@ -19,7 +19,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: flask-app
-          image: docker.io/adish12/elisra-flask-app:latest
+          image: docker.io/adish12/elisra-flask-app:RELEASE_TAG
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -23,7 +23,7 @@ pipelines.each { p ->
         description(p.desc)
         if (p.name == '03-run-and-verify') {
             parameters {
-                stringParam('IMAGE_TAG', '', 'Required 12-character commit tag shared by both images')
+                stringParam('IMAGE_TAG', '', 'Full 40-character Git commit SHA shared by both images')
                 stringParam('HOST_PORT', '8090', 'Port on 127.0.0.1 of the Jenkins/Docker machine that nginx is published on')
                 booleanParam('CLEANUP', false, 'Remove the containers when the job ends (default: leave them running)')
             }

@@ -18,8 +18,7 @@ pipeline {
                         if (!(params.SOURCE_REVISION ==~ /[0-9a-f]{40}/)) { error('Invalid commit SHA') }
                         sh 'git checkout --detach "$SOURCE_REVISION"'
                     }
-                    env.REVISION = sh(returnStdout: true, script: 'git rev-parse HEAD').trim()
-                    env.IMAGE_TAG = env.REVISION.take(12)
+                    env.IMAGE_TAG = sh(returnStdout: true, script: 'git rev-parse HEAD').trim()
                 }
             }
         }
@@ -29,16 +28,16 @@ pipeline {
                 sh 'sh jenkins/ci/test-python.sh'
             }
         }
-        stage('Build with SBOM and provenance') {
+        stage('Build image') {
             steps { sh 'sh jenkins/ci/build-image.sh' }
         }
         stage('Verify image') {
             steps { sh 'sh jenkins/ci/smoke.sh' }
         }
         stage('Scan for fixable High and Critical vulnerabilities') {
-            steps { sh 'trivy image --scanners vuln --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --input artifact' }
+            steps { sh 'trivy image --scanners vuln --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --image-src docker "$IMAGE:$IMAGE_TAG"' }
         }
-        stage('Publish scanned artifact') {
+        stage('Push to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
                     usernameVariable: 'DOCKERHUB_LOGIN', passwordVariable: 'DOCKERHUB_TOKEN')]) {

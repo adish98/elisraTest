@@ -51,7 +51,7 @@ docs/evidence/                  (Phase 7: logs of the successful runs)
 | Requirement (INSTRUCTIONS.md) | Implementation |
 |---|---|
 | Jenkins Groovy file that creates jobs (Job DSL plugin) | `jenkins/jobs.groovy`, run by `seed-job`. `seed-job` itself is defined as code in `jenkins/casc.yaml`. |
-| 1. Pipeline job pulls from GitHub, builds and pushes to Docker Hub | `01-build-flask-app`: SCM checkout from GitHub, `docker build`, smoke test, `docker push` of `:<build>` and `:latest` |
+| 1. Pipeline job pulls from GitHub, builds and pushes to Docker Hub | `01-build-flask-app`: SCM checkout from GitHub, `docker build`, smoke test, image tagged with the full Git commit SHA |
 | 1. Flask app talks to the local Docker engine and lists running containers | `app/app.py` uses the Docker SDK over `/var/run/docker.sock`: `/api/containers` and `/` |
 | 2. Default Nginx Dockerfile, modified | `nginx/Dockerfile` (`FROM nginx:stable-alpine`, default server block removed, template added). Job 02 prints a `diff` against the default config. |
 | 2. `proxy_pass` to the first container | `proxy_pass http://${UPSTREAM_HOST}:${UPSTREAM_PORT};` → `flask-app:5000` |
@@ -82,19 +82,17 @@ In `jenkins/.env`, set `GITHUB_REPO_URL=https://github.com/adish98/elisraTest.gi
 ```bash
 docker compose -f jenkins/docker-compose.yml up -d --build
 docker exec jenkins run-job seed-job
-docker exec jenkins run-job 01-build-flask-app
-docker exec jenkins run-job 02-build-nginx-proxy
-docker exec jenkins run-job 03-run-and-verify
+docker exec jenkins run-job release
 ```
 
 Sign in to Jenkins as `admin` using the password in the local file. Job 03 leaves the verified application running. [Jenkins](http://127.0.0.1:8080/) · [Docker application](http://127.0.0.1:8090/)
 
 ### Kubernetes
 
-The manifests pull the public `adish12` images. To run a fork's images, set the image references in `20-flask-app.yaml` and `30-nginx-proxy.yaml` to the namespace used by its Jenkins jobs.
+Both images use the same full Git commit SHA. Deploy after the release job for that commit succeeds. The manifests pull the public `adish12` images. To run a fork's images, set the image references in `20-flask-app.yaml` and `30-nginx-proxy.yaml` to the namespace used by its Jenkins jobs.
 
 ```bash
-bash k8s/deploy.sh
+bash k8s/deploy.sh "$(git rev-parse HEAD)"
 bash k8s/keda-demo.sh 50
 ```
 

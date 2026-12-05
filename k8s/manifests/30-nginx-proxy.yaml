@@ -19,7 +19,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: nginx-proxy
-          image: docker.io/adish12/elisra-nginx-proxy:latest
+          image: docker.io/adish12/elisra-nginx-proxy:RELEASE_TAG
           imagePullPolicy: IfNotPresent
           env:
             - name: UPSTREAM_HOST

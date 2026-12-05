@@ -10,7 +10,9 @@ pipeline {
         stage('Validate release') {
             steps {
                 script {
-                    if (!(params.IMAGE_TAG ==~ /[0-9a-f]{12}/)) { error('IMAGE_TAG must be a 12-character commit SHA') }
+                    if (!(params.IMAGE_TAG ==~ /[0-9a-f]{40}/)) {
+                        error('IMAGE_TAG must be a full 40-character commit SHA')
+                    }
                     if (!(params.HOST_PORT ==~ /[0-9]{1,5}/) || params.HOST_PORT.toInteger() < 1 || params.HOST_PORT.toInteger() > 65535) {
                         error('Invalid HOST_PORT')
                     }

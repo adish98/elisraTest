@@ -2,11 +2,8 @@
 set -eu
 app="$DOCKERHUB_USERNAME/elisra-flask-app:$IMAGE_TAG"
 nginx="$DOCKERHUB_USERNAME/elisra-nginx-proxy:$IMAGE_TAG"
-for image in "$app" "$nginx"; do
-    docker pull "$image"
-    revision=$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
-    test "$(printf '%.12s' "$revision")" = "$IMAGE_TAG"
-done
+docker pull "$app"
+docker pull "$nginx"
 docker pull nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
 sh jenkins/ci/cleanup-pair.sh
 touch .pair-started

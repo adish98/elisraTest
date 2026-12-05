@@ -17,15 +17,23 @@ pipeline {
         stage('Build both images') {
             parallel {
                 stage('Flask') {
-                    steps { build job: '01-build-flask-app', parameters: [string(name: 'SOURCE_REVISION', value: env.REVISION)] }
+                    steps {
+                        build job: '01-build-flask-app', parameters: [string(name: 'SOURCE_REVISION', value: env.REVISION)]
+                    }
                 }
                 stage('nginx') {
-                    steps { build job: '02-build-nginx-proxy', parameters: [string(name: 'SOURCE_REVISION', value: env.REVISION)] }
+                    steps {
+                        build job: '02-build-nginx-proxy', parameters: [string(name: 'SOURCE_REVISION', value: env.REVISION)]
+                    }
                 }
             }
         }
         stage('Verify pair') {
-            steps { build job: '03-run-and-verify', parameters: [string(name: 'IMAGE_TAG', value: env.REVISION.take(12))] }
+            steps {
+                build job: '03-run-and-verify', parameters: [
+                    string(name: 'IMAGE_TAG', value: env.REVISION)
+                ]
+            }
         }
     }
 }
