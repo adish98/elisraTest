@@ -1,29 +1,28 @@
-Started seed-job #1
+Started seed-job #6
 Started from command line by admin
 Running as SYSTEM
 Building in workspace /var/jenkins_home/workspace/seed-job
+Selected Git installation does not exist. Using Default
 The recommended git tool is: NONE
 No credentials specified
-Cloning the remote Git repository
-Cloning repository https://github.com/adish98/elisraTest.git
- > git init /var/jenkins_home/workspace/seed-job # timeout=10
+ > git rev-parse --resolve-git-dir /var/jenkins_home/workspace/seed-job/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/adish98/elisraTest.git # timeout=10
 Fetching upstream changes from https://github.com/adish98/elisraTest.git
  > git --version # timeout=10
  > git --version # 'git version 2.47.3'
  > git fetch --tags --force --progress -- https://github.com/adish98/elisraTest.git +refs/heads/*:refs/remotes/origin/* # timeout=10
- > git config remote.origin.url https://github.com/adish98/elisraTest.git # timeout=10
- > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
-Avoid second fetch
  > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
-Checking out Revision 2125775b9a30bf27f47dad77ab2b3c683f1524ed (refs/remotes/origin/main)
+Checking out Revision bbb566ca4357df972c98aae4c108c7dfe4c5ec5c (refs/remotes/origin/main)
  > git config core.sparsecheckout # timeout=10
- > git checkout -f 2125775b9a30bf27f47dad77ab2b3c683f1524ed # timeout=10
-Commit message: "Flask app, nginx proxy, Jenkins (JCasC + Job DSL) and pipelines"
-First time build. Skipping changelog.
+ > git checkout -f bbb566ca4357df972c98aae4c108c7dfe4c5ec5c # timeout=10
+Commit message: "Harden the Kubernetes deployment and move to RabbitMQ 4"
+ > git rev-list --no-walk f4d4ffe5c684b0b6bd9f60bfa1bd69f048f3777c # timeout=10
 Processing DSL script jenkins/jobs.groovy
-Added items:
+Existing items:
+    GeneratedJob{name='01-build-flask-app'}
     GeneratedJob{name='02-build-nginx-proxy'}
     GeneratedJob{name='03-run-and-verify'}
-    GeneratedJob{name='01-build-flask-app'}
+    GeneratedJob{name='release'}
 Finished: SUCCESS
-Completed seed-job #1 : SUCCESS
+Completed seed-job #6 : SUCCESS

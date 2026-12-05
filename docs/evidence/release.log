@@ -1,0 +1,90 @@
+Started release #7
+Started from command line by admin
+Obtained jenkins/pipelines/release.Jenkinsfile from git https://github.com/adish98/elisraTest.git
+[Pipeline] Start of Pipeline
+[Pipeline] timestamps
+[Pipeline] {
+[Pipeline] timeout
+[2026-12-05T16:58:38.091Z] Timeout set to expire in 1 hr 0 min
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Select commit)
+[Pipeline] node
+[2026-12-05T16:58:38.175Z] Running on Jenkins in /var/jenkins_home/workspace/release
+[Pipeline] {
+[Pipeline] checkout
+[2026-12-05T16:58:38.220Z] Selected Git installation does not exist. Using Default
+[2026-12-05T16:58:38.220Z] The recommended git tool is: NONE
+[2026-12-05T16:58:38.220Z] No credentials specified
+[2026-12-05T16:58:38.220Z] Cloning the remote Git repository
+[2026-12-05T16:58:38.220Z] Cloning repository https://github.com/adish98/elisraTest.git
+[2026-12-05T16:58:38.220Z]  > git init /var/jenkins_home/workspace/release # timeout=10
+[2026-12-05T16:58:38.232Z] Fetching upstream changes from https://github.com/adish98/elisraTest.git
+[2026-12-05T16:58:38.232Z]  > git --version # timeout=10
+[2026-12-05T16:58:38.235Z]  > git --version # 'git version 2.47.3'
+[2026-12-05T16:58:38.235Z]  > git fetch --tags --force --progress -- https://github.com/adish98/elisraTest.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-05T16:58:39.374Z]  > git config remote.origin.url https://github.com/adish98/elisraTest.git # timeout=10
+[2026-12-05T16:58:39.379Z]  > git config --add remote.origin.fetch +refs/heads/*:refs/remotes/origin/* # timeout=10
+[2026-12-05T16:58:39.385Z] Avoid second fetch
+[2026-12-05T16:58:39.385Z]  > git rev-parse refs/remotes/origin/main^{commit} # timeout=10
+[2026-12-05T16:58:39.391Z] Checking out Revision bbb566ca4357df972c98aae4c108c7dfe4c5ec5c (refs/remotes/origin/main)
+[2026-12-05T16:58:39.391Z]  > git config core.sparsecheckout # timeout=10
+[2026-12-05T16:58:39.396Z]  > git checkout -f bbb566ca4357df972c98aae4c108c7dfe4c5ec5c # timeout=10
+[2026-12-05T16:58:39.411Z] Commit message: "Harden the Kubernetes deployment and move to RabbitMQ 4"
+[2026-12-05T16:58:39.411Z]  > git rev-list --no-walk 42fd05978bb96ce3f82c4031daf06066be5b5b6d # timeout=10
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] script
+[Pipeline] {
+[Pipeline] sh
+[2026-12-05T16:58:39.789Z] + git rev-parse HEAD
+[Pipeline] }
+[Pipeline] // script
+[Pipeline] deleteDir
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Build both images)
+[Pipeline] parallel
+[Pipeline] { (Branch: Flask)
+[Pipeline] { (Branch: nginx)
+[Pipeline] stage
+[Pipeline] { (Flask)
+[Pipeline] stage
+[Pipeline] { (nginx)
+[Pipeline] build
+[2026-12-05T16:58:40.094Z] Scheduling project: 01-build-flask-app
+[Pipeline] build
+[2026-12-05T16:58:40.115Z] Scheduling project: 02-build-nginx-proxy
+[2026-12-05T16:58:46.855Z] Starting building: 02-build-nginx-proxy #13
+[2026-12-05T16:58:46.855Z] Starting building: 01-build-flask-app #13
+[2026-12-05T16:59:21.816Z] Build 01-build-flask-app #13 completed: SUCCESS
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[2026-12-05T16:59:33.559Z] Build 02-build-nginx-proxy #13 completed: SUCCESS
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // parallel
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify pair)
+[Pipeline] build
+[2026-12-05T16:59:33.711Z] Scheduling project: 03-run-and-verify
+[2026-12-05T16:59:41.858Z] Starting building: 03-run-and-verify #5
+[2026-12-05T16:59:54.444Z] Build 03-run-and-verify #5 completed: SUCCESS
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // timeout
+[Pipeline] }
+[Pipeline] // timestamps
+[Pipeline] End of Pipeline
+Finished: SUCCESS
+Completed release #7 : SUCCESS

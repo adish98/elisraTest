@@ -1,56 +1,45 @@
+pod/keda-demo-bbm48 condition met
 >> before
-+-------+----------+
-| name  | messages |
-+-------+----------+
-| tasks | 0        |
-+-------+----------+
-NAME                               SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE    FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
-scaledobject.keda.sh/flask-app     apps/v1.Deployment   flask-app         1     5     True    Unknown   False      False    rabbitmq   rabbitmq-auth     8s
-scaledobject.keda.sh/nginx-proxy   apps/v1.Deployment   nginx-proxy       1     3     True    Unknown   False      False    rabbitmq   rabbitmq-auth     8s
-
-NAME                                                       REFERENCE                TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/keda-hpa-flask-app     Deployment/flask-app     <unknown>/5 (avg)    1         5         0          8s
-horizontalpodautoscaler.autoscaling/keda-hpa-nginx-proxy   Deployment/nginx-proxy   <unknown>/10 (avg)   1         3         0          8s
-NAME          READY   UP-TO-DATE   AVAILABLE   AGE
-flask-app     1/1     1            1           58s
-nginx-proxy   1/1     1            1           58s
->> publishing 50 messages to queue 'tasks'
->> scale UP - expecting flask-app=5, nginx-proxy=3
-   flask-app: 5/5 ready after 5s
-   nginx-proxy: 3/3 ready after 0s
-+-------+----------+
-| name  | messages |
-+-------+----------+
-| tasks | 0        |
-+-------+----------+
-NAME                               SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE    FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
-scaledobject.keda.sh/flask-app     apps/v1.Deployment   flask-app         1     5     True    Unknown   False      False    rabbitmq   rabbitmq-auth     18s
-scaledobject.keda.sh/nginx-proxy   apps/v1.Deployment   nginx-proxy       1     3     True    Unknown   False      False    rabbitmq   rabbitmq-auth     18s
-
-NAME                                                       REFERENCE                TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/keda-hpa-flask-app     Deployment/flask-app     50/5 (avg)    1         5         1          18s
-horizontalpodautoscaler.autoscaling/keda-hpa-nginx-proxy   Deployment/nginx-proxy   50/10 (avg)   1         3         1          18s
-NAME          READY   UP-TO-DATE   AVAILABLE   AGE
-flask-app     5/5     5            5           67s
-nginx-proxy   3/3     3            3           67s
->> purging queue 'tasks'
-queue purged
->> scale DOWN - expecting 1 replica each
-   flask-app: 1/1 ready after 30s
-   nginx-proxy: 1/1 ready after 0s
-+-------+----------+
-| name  | messages |
-+-------+----------+
-| tasks | 0        |
-+-------+----------+
+tasks messages: 0
 NAME                               SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
-scaledobject.keda.sh/flask-app     apps/v1.Deployment   flask-app         1     5     True    True     False      False    rabbitmq   rabbitmq-auth     50s
-scaledobject.keda.sh/nginx-proxy   apps/v1.Deployment   nginx-proxy       1     3     True    True     False      False    rabbitmq   rabbitmq-auth     50s
+scaledobject.keda.sh/flask-app     apps/v1.Deployment   flask-app         1     5     True    False    False      False    rabbitmq   rabbitmq-auth     19h
+scaledobject.keda.sh/nginx-proxy   apps/v1.Deployment   nginx-proxy       1     3     True    False    False      False    rabbitmq   rabbitmq-auth     19h
 
 NAME                                                       REFERENCE                TARGETS      MINPODS   MAXPODS   REPLICAS   AGE
-horizontalpodautoscaler.autoscaling/keda-hpa-flask-app     Deployment/flask-app     0/5 (avg)    1         5         5          50s
-horizontalpodautoscaler.autoscaling/keda-hpa-nginx-proxy   Deployment/nginx-proxy   0/10 (avg)   1         3         3          50s
+horizontalpodautoscaler.autoscaling/keda-hpa-flask-app     Deployment/flask-app     0/5 (avg)    1         5         1          19h
+horizontalpodautoscaler.autoscaling/keda-hpa-nginx-proxy   Deployment/nginx-proxy   0/10 (avg)   1         3         1          19h
 NAME          READY   UP-TO-DATE   AVAILABLE   AGE
-flask-app     1/1     1            1           99s
-nginx-proxy   1/1     1            1           99s
+flask-app     1/1     1            1           19h
+nginx-proxy   1/1     1            1           19h
+>> publishing 50 messages to queue 'tasks'
+>> scale UP - expecting flask-app=5, nginx-proxy=3
+   flask-app: 5/5 ready after 10s
+   nginx-proxy: 3/3 ready after 0s
+tasks messages: 50
+NAME                               SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+scaledobject.keda.sh/flask-app     apps/v1.Deployment   flask-app         1     5     True    False    False      False    rabbitmq   rabbitmq-auth     19h
+scaledobject.keda.sh/nginx-proxy   apps/v1.Deployment   nginx-proxy       1     3     True    False    False      False    rabbitmq   rabbitmq-auth     19h
+
+NAME                                                       REFERENCE                TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/keda-hpa-flask-app     Deployment/flask-app     50/5 (avg)    1         5         1          19h
+horizontalpodautoscaler.autoscaling/keda-hpa-nginx-proxy   Deployment/nginx-proxy   50/10 (avg)   1         3         1          19h
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+flask-app     5/5     5            5           19h
+nginx-proxy   3/3     3            3           19h
+>> purging queue 'tasks'
+>> scale DOWN - expecting 1 replica each
+   flask-app: 1/1 ready after 25s
+   nginx-proxy: 1/1 ready after 0s
+tasks messages: 0
+NAME                               SCALETARGETKIND      SCALETARGETNAME   MIN   MAX   READY   ACTIVE   FALLBACK   PAUSED   TRIGGERS   AUTHENTICATIONS   AGE
+scaledobject.keda.sh/flask-app     apps/v1.Deployment   flask-app         1     5     True    False    False      False    rabbitmq   rabbitmq-auth     19h
+scaledobject.keda.sh/nginx-proxy   apps/v1.Deployment   nginx-proxy       1     3     True    False    False      False    rabbitmq   rabbitmq-auth     19h
+
+NAME                                                       REFERENCE                TARGETS      MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/keda-hpa-flask-app     Deployment/flask-app     0/5 (avg)    1         5         5          19h
+horizontalpodautoscaler.autoscaling/keda-hpa-nginx-proxy   Deployment/nginx-proxy   0/10 (avg)   1         3         3          19h
+NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+flask-app     1/1     1            1           19h
+nginx-proxy   1/1     1            1           19h
 >> KEDA demo finished OK
+pod "keda-demo-bbm48" deleted from elisra namespace
